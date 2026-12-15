@@ -346,7 +346,8 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*a, directory=str(STATIC), **kw)
 
     def log_message(self, fmt, *args):
-        if "/api/" not in (args[0] if args else ""):
+        # args[0] can be an HTTPStatus (send_error -> log_error), not a str
+        if "/api/" not in str(args[0] if args else ""):
             super().log_message(fmt, *args)
 
     def _json(self, payload, code=200):
