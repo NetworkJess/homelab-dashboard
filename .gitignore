@@ -1,0 +1,13 @@
+# the real registry stays on the machine
+services.json
+
+# runtime history
+data/
+
+# python
+__pycache__/
+*.pyc
+
+# local env
+.env
+*.tmp

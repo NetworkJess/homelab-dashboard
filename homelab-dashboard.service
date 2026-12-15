@@ -1,0 +1,19 @@
+# Template unit. Adjust WorkingDirectory/ExecStart to where you put the files,
+# copy to /etc/systemd/system/, then: systemctl enable --now homelab-dashboard
+[Unit]
+Description=Homelab dashboard (status page + JSON API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/homelab-dashboard
+Environment=PORT=8090
+ExecStart=/usr/bin/python3 /opt/homelab-dashboard/server.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

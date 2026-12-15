@@ -1,0 +1,59 @@
+{
+  "site": {
+    "name": "homelab",
+    "subtitle": "192.168.1.0/24",
+    "owner": ""
+  },
+  "groups": [
+    { "id": "core", "label": "Core" },
+    { "id": "compute", "label": "Compute" },
+    { "id": "apps", "label": "Apps" }
+  ],
+  "services": [
+    {
+      "id": "router",
+      "name": "Router",
+      "desc": "Gateway · web admin",
+      "group": "core",
+      "host": "192.168.1.1",
+      "url": "https://192.168.1.1",
+      "check": { "kind": "tcp", "port": 443 }
+    },
+    {
+      "id": "pve",
+      "name": "pve",
+      "desc": "Proxmox VE host",
+      "group": "compute",
+      "host": "192.168.1.10",
+      "url": "https://192.168.1.10:8006",
+      "check": { "kind": "http", "url": "https://192.168.1.10:8006/", "expect": [200] }
+    },
+    {
+      "id": "nas",
+      "name": "nas",
+      "desc": "Storage box · SSH",
+      "group": "compute",
+      "host": "192.168.1.30",
+      "url": "",
+      "check": { "kind": "tcp", "port": 22 }
+    },
+    {
+      "id": "webapp",
+      "name": "Web app",
+      "desc": "Example login-gated app",
+      "group": "apps",
+      "host": "192.168.1.20:8080",
+      "url": "http://192.168.1.20:8080",
+      "check": { "kind": "http", "url": "http://192.168.1.20:8080/", "expect": [200, 401, 403] }
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "desc": "This page · services.json",
+      "group": "apps",
+      "host": "192.168.1.10:8090",
+      "url": "http://192.168.1.10:8090",
+      "check": { "kind": "http", "url": "http://127.0.0.1:8090/health", "expect": [200] }
+    }
+  ]
+}

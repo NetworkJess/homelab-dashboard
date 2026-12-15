@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>homelab // node map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230f0e17'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%2300f0ff' font-family='monospace'%3E%E2%96%88%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <div class="brand">jessica@homelab<span>:~$</span> <span class="brand-sub">// node_map</span></div>
+    <nav aria-label="Sections">
+      <a href="#services">// services</a>
+      <a href="#proxmox">// proxmox</a>
+      <a href="#events">// events</a>
+    </nav>
+    <div class="clock"><span class="live-dot" id="live-dot"></span><span id="clock">--:--:--</span></div>
+  </header>
+
+  <section class="hero">
+    <p class="prompt">&gt; ./node_map --watch</p>
+    <h1>homelab <span>:: node map</span></h1>
+    <p class="subtitle" id="subtitle">Watching the lab — first sample is on its way.</p>
+  </section>
+
+  <div class="alert" id="alert" role="status" hidden></div>
+
+  <section class="stats" id="stats" aria-label="Summary"></section>
+
+  <section id="services">
+    <div class="sec-head">
+      <h2>Services</h2>
+      <span class="legend">spark = latency (last 10 min) · bar = 24h by hour</span>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Filter by group"></div>
+      <label class="filter">
+        <span>/</span>
+        <input id="filter" type="search" placeholder="filter services" autocomplete="off" spellcheck="false" aria-label="Filter services">
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table class="svc-table">
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>Service</th>
+            <th class="col-host">Host</th>
+            <th class="num">Latency</th>
+            <th>24h uptime</th>
+            <th class="num">%</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="svc-rows"><tr><td colspan="7" class="empty">loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="proxmox">
+    <div class="sec-head">
+      <h2 id="pve-title">Proxmox</h2>
+      <span class="legend" id="pve-meta"></span>
+    </div>
+    <div id="pve-body"><div class="panel"><p>Loading Proxmox metrics…</p></div></div>
+  </section>
+
+  <section id="events">
+    <div class="sec-head">
+      <h2>Events</h2>
+      <span class="legend" id="ev-meta">state changes only — newest first</span>
+    </div>
+    <div id="ev-body"></div>
+  </section>
+
+  <footer class="site-footer">
+    <span>registry <code>services.json</code> · sample <span id="f-int">20</span>s · last sample <span id="f-age">--</span></span>
+    <span>jessica@homelab:~$ <span class="cursor">█</span></span>
+  </footer>
+
+</div>
+<script src="app.js?v=3"></script>
+</body>
+</html>
