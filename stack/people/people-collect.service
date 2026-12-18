@@ -1,0 +1,8 @@
+[Unit]
+Description=Account inventory for the command centre (read-only)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/homelab/people/collect.py
+Nice=10

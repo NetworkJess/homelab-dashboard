@@ -2,89 +2,184 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>homelab // node map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e17">
+<title>homelab // command centre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230f0e17'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%2300f0ff' font-family='monospace'%3E%E2%96%88%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=24">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 </head>
 <body>
-<div class="wrap">
+<div class="shell">
 
-  <header class="site-header">
-    <div class="brand">jessica@homelab<span>:~$</span> <span class="brand-sub">// node_map</span></div>
-    <nav aria-label="Sections">
-      <a href="#services">// services</a>
-      <a href="#proxmox">// proxmox</a>
-      <a href="#events">// events</a>
-    </nav>
-    <div class="clock"><span class="live-dot" id="live-dot"></span><span id="clock">--:--:--</span></div>
+  <header class="topbar">
+    <div class="brand">homelab<span>:~$</span> <span class="brand-sub">// command_centre</span></div>
+    <div class="topbar-right">
+      <span class="live" id="live"><i class="live-dot"></i><span id="live-text">connecting…</span></span>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
   </header>
 
-  <section class="hero">
-    <p class="prompt">&gt; ./node_map --watch</p>
-    <h1>homelab <span>:: node map</span></h1>
-    <p class="subtitle" id="subtitle">Watching the lab — first sample is on its way.</p>
-  </section>
+  <section class="strip" id="stats" aria-label="Summary"></section>
 
   <div class="alert" id="alert" role="status" hidden></div>
 
-  <section class="stats" id="stats" aria-label="Summary"></section>
+  <main class="layout">
+    <div class="col-main">
 
-  <section id="services">
-    <div class="sec-head">
-      <h2>Services</h2>
-      <span class="legend">spark = latency (last 10 min) · bar = 24h by hour</span>
-    </div>
-    <div class="toolbar">
-      <div class="chips" id="chips" role="group" aria-label="Filter by group"></div>
-      <label class="filter">
-        <span>/</span>
-        <input id="filter" type="search" placeholder="filter services" autocomplete="off" spellcheck="false" aria-label="Filter services">
-      </label>
-    </div>
-    <div class="table-wrap">
-      <table class="svc-table">
-        <thead>
-          <tr>
-            <th>State</th>
-            <th>Service</th>
-            <th class="col-host">Host</th>
-            <th class="num">Latency</th>
-            <th>24h uptime</th>
-            <th class="num">%</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="svc-rows"><tr><td colspan="7" class="empty">loading…</td></tr></tbody>
-      </table>
-    </div>
-  </section>
+      <section id="devices">
+        <div class="sec-head">
+          <h2>devices</h2>
+          <span class="legend" id="dev-legend">hosts · out-of-band · relays</span>
+        </div>
+        <div class="dev-grid" id="dev-cards"></div>
+      </section>
 
-  <section id="proxmox">
-    <div class="sec-head">
-      <h2 id="pve-title">Proxmox</h2>
-      <span class="legend" id="pve-meta"></span>
-    </div>
-    <div id="pve-body"><div class="panel"><p>Loading Proxmox metrics…</p></div></div>
-  </section>
+      <section id="services">
+        <div class="sec-head">
+          <h2>services</h2>
+          <span class="legend" id="svc-legend">health · latency · 24h</span>
+          <span class="spacer"></span>
+          <div class="chips" id="chips" role="group" aria-label="Filter by group"></div>
+        </div>
+        <div class="cards" id="svc-cards"></div>
+      </section>
 
-  <section id="events">
-    <div class="sec-head">
-      <h2>Events</h2>
-      <span class="legend" id="ev-meta">state changes only — newest first</span>
-    </div>
-    <div id="ev-body"></div>
-  </section>
+      <section id="people">
+        <div class="sec-head">
+          <h2>people</h2>
+          <span class="legend" id="ppl-legend">who can log into what</span>
+          <span class="spacer"></span>
+          <button id="ppl-apply" class="ghost hidden" type="button">apply drift</button>
+          <span id="ppl-apply-msg" class="apply-msg"></span>
+        </div>
+        <div id="people-body"><div class="panel dim">collecting accounts…</div></div>
+      </section>
 
-  <footer class="site-footer">
-    <span>registry <code>services.json</code> · sample <span id="f-int">20</span>s · last sample <span id="f-age">--</span></span>
-    <span>jessica@homelab:~$ <span class="cursor">█</span></span>
-  </footer>
+      <section id="metrics">
+        <div class="sec-head">
+          <h2>metrics</h2>
+          <span class="legend" id="met-legend">per-host cpu · memory · disk · net</span>
+        </div>
+        <div id="met-body"><div class="panel dim">collecting…</div></div>
+      </section>
+
+      <section id="docker">
+        <div class="sec-head">
+          <h2>docker</h2>
+          <span class="legend" id="dock-legend">containers on this host</span>
+        </div>
+        <div id="dock-body"><div class="panel dim">loading…</div></div>
+      </section>
+
+      <section id="smb">
+        <div class="sec-head">
+          <h2>smb</h2>
+          <span class="legend" id="smb-legend">accounts &amp; shares on dev-homelab</span>
+        </div>
+        <div class="panel smb-panel">
+          <div class="smb-block">
+            <div class="smb-head-row">
+              <span class="smb-label">accounts</span>
+              <span class="smb-form">
+                <input id="smb-user" class="mini-input" placeholder="new account name" maxlength="32" aria-label="new SMB account name">
+                <button id="smb-create" class="ghost" type="button">create account</button>
+              </span>
+            </div>
+            <div class="smb-users" id="smb-users"><span class="dim">loading…</span></div>
+          </div>
+          <div class="smb-block">
+            <div class="smb-head-row">
+              <span class="smb-label">shares</span>
+            </div>
+            <div id="smb-shares"><span class="dim">loading…</span></div>
+          </div>
+          <div class="smb-block smb-newshare">
+            <span class="smb-label">new share</span>
+            <input id="ns-name" class="mini-input" placeholder="share name" maxlength="32" aria-label="share name">
+            <input id="ns-dir" class="mini-input" placeholder="folder under /workspace" maxlength="80" aria-label="folder under workspace">
+            <label class="ns-ro"><input id="ns-ro" type="checkbox"> read only</label>
+            <button id="ns-add" class="ghost" type="button">create share</button>
+          </div>
+          <div id="smb-msg" class="apply-msg"></div>
+        </div>
+      </section>
+
+      <section id="proxmox">
+        <div class="sec-head">
+          <h2 id="pve-title">proxmox</h2>
+          <span class="legend" id="pve-meta"></span>
+        </div>
+        <div id="pve-body"><div class="panel">loading proxmox metrics…</div></div>
+      </section>
+
+      <footer class="foot">
+        <span>registry <code>services.json</code> · sample <span id="f-int">20</span>s · last <span id="f-age">--</span></span>
+        <span class="cursor-line">homelab:~$ <span class="cursor">█</span></span>
+      </footer>
+    </div>
+
+    <aside class="col-rail">
+      <section id="events">
+        <div class="sec-head">
+          <h2>activity</h2>
+          <span class="legend" id="ev-meta">state changes · newest first</span>
+        </div>
+        <div id="ev-body"></div>
+      </section>
+
+      <section id="disks">
+        <div class="sec-head">
+          <h2>disks</h2>
+          <span class="legend" id="disk-legend">usage · host + pve storage</span>
+        </div>
+        <div id="disk-body"></div>
+      </section>
+
+      <section id="image">
+        <div class="sec-head">
+          <h2>image</h2>
+          <span class="legend" id="img-legend">sd card · newest</span>
+        </div>
+        <div id="img-body"><div class="panel dim">no image yet</div></div>
+      </section>
+
+      <section id="actions">
+        <div class="sec-head">
+          <h2>actions</h2>
+          <span class="legend" id="act-legend">what the dashboard did</span>
+        </div>
+        <div id="act-body"><div class="panel dim">nothing yet</div></div>
+      </section>
+
+      <section id="access">
+        <div class="sec-head">
+          <h2>access</h2>
+          <span class="legend" id="access-legend">ssh · click a host</span>
+        </div>
+        <div id="access-body"></div>
+      </section>
+
+    </aside>
+  </main>
+
+  <div class="palette" id="palette" aria-hidden="true">
+    <div class="palette-row">
+      <span class="pkey">⌘K</span>
+      <input id="pinput" type="text" placeholder="jump to a service · filter · refresh" autocomplete="off" spellcheck="false" aria-label="Command palette">
+      <span class="pmode" id="pmode">read</span>
+    </div>
+    <div class="presults" id="presults"></div>
+  </div>
 
 </div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

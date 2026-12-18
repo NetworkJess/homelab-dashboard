@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly pi-monitor backup to the share
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

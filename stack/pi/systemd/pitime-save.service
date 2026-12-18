@@ -1,0 +1,6 @@
+[Unit]
+Description=Save the current time for the next boot (Pi has no RTC)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'date -u +"%%Y-%%m-%%d %%H:%%M:%%S" > /var/lib/pitime.tmp && mv /var/lib/pitime.tmp /var/lib/pitime'

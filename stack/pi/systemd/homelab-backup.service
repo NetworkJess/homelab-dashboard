@@ -1,0 +1,10 @@
+[Unit]
+Description=Snapshot /opt/homelab + secrets + units to the share
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/bin/backup-to-share.sh
+Nice=10
+IOSchedulingClass=idle

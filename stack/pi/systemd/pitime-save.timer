@@ -1,0 +1,10 @@
+[Unit]
+Description=Save the clock every 10 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=Homelab dashboard (static status page + JSON API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homelab
+Group=homelab
+WorkingDirectory=/opt/homelab/dashboard
+EnvironmentFile=-/etc/homelab-dashboard.env
+Environment=PORT=8090
+ExecStart=/usr/bin/python3 /opt/homelab/dashboard/server.py
+Restart=always
+RestartSec=2
+# NoNewPrivileges has to stay OFF: the dashboard escalates only through the
+# sudoers-allowed wrappers (lab-apply, lab-drift, lab-samba), and the flag
+# blocks sudo outright ("no new privileges" flag is set).
+NoNewPrivileges=no
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

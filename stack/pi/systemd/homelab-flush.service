@@ -1,0 +1,6 @@
+[Unit]
+Description=Flush dashboard metrics from tmpfs to disk (SD-card friendliness)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/bin/flush-data.sh

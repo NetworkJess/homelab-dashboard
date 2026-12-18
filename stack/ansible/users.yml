@@ -1,0 +1,54 @@
+---
+# users.yml — make the accounts match group_vars/all.yml.
+# Safe to run repeatedly: user module is idempotent, and keys/ssh are only
+# touched when lab_keys has an entry for that account.
+- name: lab accounts
+  hosts: lab
+  gather_facts: true
+  tasks:
+    - name: ensure human accounts exist
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        shell: "{{ item.shell | default(omit) }}"
+        groups: "{{ item.groups | default(omit) }}"
+        append: "{{ item.append_groups | default(true) }}"
+        create_home: "{{ item.create_home | default(true) }}"
+        state: present
+      loop: "{{ lab_users }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: install public keys when supplied
+      ansible.builtin.authorized_key:
+        user: "{{ item.key }}"
+        key: "{{ item.value }}"
+        state: present
+      loop: "{{ lab_keys | dict2items(key_name='key', value_name='value') }}"
+      loop_control:
+        label: "{{ item.key }}"
+      # only on hosts whose admin-style account is a real login account:
+      # dev-homelab's admin is a Samba account with /usr/sbin/nologin and $HOME=/workspace
+      when: lab_keys | length > 0 and inventory_hostname in groups['lab_keyed']
+
+    - name: passwordless sudo for key-only admins
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/90-lab-admin
+        mode: "0440"
+        validate: "visudo -cf %s"
+        content: |
+          # written by ansible (DevEnv/ansible/users.yml) — key-only accounts
+          {% for u in lab_passwordless_sudo_users %}
+          {{ u }} ALL=(ALL) NOPASSWD:ALL
+          {% endfor %}
+      when:
+        - lab_passwordless_sudo | default(false)
+        - inventory_hostname in groups['lab_keyed']
+
+    - name: record which accounts are admin
+      ansible.builtin.copy:
+        dest: /etc/lab-accounts.yml
+        mode: "0640"
+        content: |
+          # written by ansible (DevEnv/ansible/users.yml) — do not hand-edit
+          admins: {{ lab_users | selectattr('admin', 'defined') | map(attribute='name') | list | to_json }}
+      changed_when: false

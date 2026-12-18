@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly Ansible drift check
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=1h
+Persistent=false
+
+[Install]
+WantedBy=timers.target

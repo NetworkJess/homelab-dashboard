@@ -1,0 +1,9 @@
+# Public keys to install, per account, on every host that declares it.
+# An empty map means authorized_keys is never touched.
+lab_keys:
+  admin: "ssh-ed25519 AAAA... you@example.com"
+
+# Key-only accounts have no password, and sudo insists on one — so grant
+# passwordless sudo to the admins named below. Set false to require passwords.
+lab_passwordless_sudo: true
+lab_passwordless_sudo_users: [admin]

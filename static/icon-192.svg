@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512" role="img" aria-label="homelab">
+  <defs>
+    <radialGradient id="wash" cx="50%" cy="36%" r="64%">
+      <stop offset="0%" stop-color="#ff007f" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff007f" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="192" height="192" rx="112" fill="#0f0e17"/>
+  <rect width="192" height="192" rx="112" fill="url(#wash)"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#2e2b44" stroke-width="8"/>
+
+  <!-- prompt: magenta chevron + cyan cursor -->
+  <path d="M150 176 L250 262 L150 348" fill="none" stroke="#ff007f" stroke-width="44"
+        stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M296 348 H366" fill="none" stroke="#00f0ff" stroke-width="44" stroke-linecap="round"/>
+
+  <!-- node map: three connected dots -->
+  <circle cx="296" cy="180" r="14" fill="#00f0ff"/>
+  <circle cx="352" cy="180" r="14" fill="#00f0ff" opacity="0.55"/>
+  <circle cx="408" cy="180" r="14" fill="#00f0ff" opacity="0.28"/>
+  <path d="M310 180 H338 M366 180 H394" stroke="#00f0ff" stroke-width="6" opacity="0.4"/>
+</svg>

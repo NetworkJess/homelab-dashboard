@@ -1,0 +1,6 @@
+#!/bin/bash
+# lab-apply — the ONLY thing the dashboard is allowed to run as root for drift.
+# Fixed arguments, fixed working directory: the web UI cannot pass anything in.
+set -eu
+cd /opt/homelab/ansible
+exec /usr/bin/ansible-playbook -i inventory.yml users.yml --diff

@@ -1,0 +1,2 @@
+# dashboard -> samba management, one fixed wrapper, no arguments from the web
+homelab ALL=(root) NOPASSWD: /usr/local/bin/lab-samba

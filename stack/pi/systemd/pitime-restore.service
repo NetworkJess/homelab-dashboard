@@ -1,0 +1,13 @@
+[Unit]
+Description=Restore the clock from the last saved time (this Pi has no RTC)
+DefaultDependencies=no
+After=local-fs.target
+Before=time-sync.target sysinit.target shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'f=/var/lib/pitime; if [ -s "$f" ]; then d=$(cat "$f"); date -u -s "$d" >/dev/null 2>&1 || true; fi'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target

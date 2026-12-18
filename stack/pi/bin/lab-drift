@@ -1,0 +1,4 @@
+#!/bin/bash
+# lab-drift — recompute the drift report (read-only, --check inside the script)
+set -eu
+exec /usr/bin/python3 /opt/homelab/ansible/bin/ansible-drift.py

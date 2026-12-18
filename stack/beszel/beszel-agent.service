@@ -1,0 +1,15 @@
+[Unit]
+Description=Beszel agent (host metrics for the dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/beszel-agent.env
+ExecStart=/opt/beszel/beszel-agent
+Restart=always
+RestartSec=5
+User=root
+
+[Install]
+WantedBy=multi-user.target

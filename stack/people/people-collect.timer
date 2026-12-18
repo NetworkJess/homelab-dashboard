@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the account inventory every 15 minutes
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=15min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

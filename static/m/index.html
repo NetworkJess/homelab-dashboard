@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e17">
+<title>homelab</title>
+<link rel="manifest" href="manifest.json?v=2">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --field:#0f0e17; --panel:#161522; --panel-2:#1b1a29; --border:#2e2b44;
+    --ink:#fffffe; --muted:#a7a9be; --grey:#8b949e;
+    --cyan:#00f0ff; --pink:#ff007f;
+    --pri:#ff007f; --sec:#00f0ff; --ok:#00e676; --warn:#ffb020; --bad:#ff5252;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--field);color:var(--ink);font-family:var(--mono);font-size:15px;
+       min-height:100vh;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .brand{color:var(--pri);font-size:12px;letter-spacing:.04em}
+  .sub{color:var(--grey);font-size:11px;margin:2px 0 18px}
+  .hero{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .ring{width:64px;height:64px;border-radius:50%;border:3px solid var(--ok);display:grid;place-items:center;
+        font-size:17px;letter-spacing:.02em}
+  .ring.warn{border-color:var(--warn)} .ring.bad{border-color:var(--bad)}
+  .hero .t1{font-size:18px} .hero .t2{color:var(--grey);font-size:11.5px;margin-top:2px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+  .card h2{margin:0 0 10px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--grey);font-weight:400}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1e1c2c}
+  .row:last-child{border-bottom:0}
+  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .dot.up{background:var(--ok)} .dot.down{background:var(--bad)}
+  .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{font-size:11px;color:var(--grey)}
+  .host{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+  .htop{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .hname{font-size:13.5px;letter-spacing:.03em}
+  .chip{margin-left:auto;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+        padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--grey)}
+  .chip.on{border-color:#1c5c3a;color:var(--ok)}
+  .chip.off{border-color:#5c2740;color:var(--sec)}
+  .hsub{font-size:11px;color:var(--grey);line-height:1.55;margin-bottom:10px}
+  .hsub b{color:var(--ink);font-weight:400}
+  .hsub .warn{color:var(--warn)} .hsub .bad{color:var(--bad)}
+  button{font-family:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
+         background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;width:100%}
+  button:active{border-color:var(--pri);color:var(--pri)}
+  button.danger:active{border-color:var(--sec);color:var(--sec)}
+  button:disabled{opacity:.45}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .msg{font-size:11px;color:var(--grey);margin-top:8px;min-height:14px}
+  .ev{display:flex;gap:9px;padding:7px 0;font-size:12.5px;border-bottom:1px solid #1e1c2c}
+  .ev:last-child{border-bottom:0}
+  .ev time{color:var(--grey);font-size:10.5px;width:44px;flex:0 0 auto;padding-top:1px}
+  .ev .det{color:var(--grey);font-size:11px}
+  input{width:100%;background:#0b0a13;border:1px solid var(--border);border-radius:10px;color:var(--ink);
+        font-family:inherit;font-size:13px;padding:12px;margin-bottom:10px}
+  .hidden{display:none}
+  .foot{color:#565a70;font-size:10px;text-align:center;margin-top:6px}
+  .skel{height:14px;background:#1b1a29;border-radius:4px}
+</style>
+</head>
+<body>
+  <div class="brand">homelab:~$ // mobile</div>
+  <div class="sub" id="sub">trimmed view · read + host power only</div>
+
+  <!-- token gate -->
+  <div id="gate" class="card hidden">
+    <h2>device token</h2>
+    <input id="tok" type="password" placeholder="paste token" autocomplete="off" spellcheck="false">
+    <button id="save">connect</button>
+    <div class="msg" id="gmsg"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="hero">
+      <div class="ring" id="ring">–</div>
+      <div>
+        <div class="t1" id="headline">checking…</div>
+        <div class="t2" id="subline"></div>
+      </div>
+    </div>
+
+    <div class="card" id="down-card">
+      <h2>attention</h2>
+      <div id="down"></div>
+    </div>
+
+    <div class="card">
+      <h2>hosts</h2>
+      <div class="host">
+        <div class="htop"><span class="hname">pve-main</span><span class="chip" id="pve-state">–</span></div>
+        <div class="hsub" id="pve-sub">–</div>
+        <div class="grid2">
+          <button data-act="pve-on">power on</button>
+          <button class="danger" data-act="pve-off">graceful off</button>
+        </div>
+      </div>
+      <div class="host">
+        <div class="htop"><span class="hname">gamesbox</span><span class="chip" id="gb-state">–</span></div>
+        <div class="hsub" id="gb-sub">–</div>
+        <div class="grid2">
+          <button data-act="wake-gamesbox">wake</button>
+          <button class="danger" data-act="gamesbox-off">shut down</button>
+        </div>
+      </div>
+      <div class="msg" id="actmsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>recent</h2>
+      <div id="events"></div>
+    </div>
+
+    <div class="grid2">
+      <button id="refresh">refresh</button>
+      <button id="forget">forget token</button>
+    </div>
+    <div class="foot">sampled every <span id="iv">20</span>s · stays off the LAN if you close it</div>
+  </div>
+
+<script>
+const TOKEN_KEY = "homelab.mobile.token";
+const $ = (id) => document.getElementById(id);
+const cookieGet = () => (document.cookie.split(";").map((c) => c.trim()).find((c) => c.startsWith("hl_device=")) || "").slice("hl_device=".length);
+const cookieSet = (v, maxAge) => {
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `hl_device=${v}; path=/; max-age=${maxAge}; SameSite=Strict${secure}`;
+};
+// localStorage is per-context: the installed app and a browser tab do not share
+// it. The cookie is per-origin, so pasting the token once covers both.
+let token = localStorage.getItem(TOKEN_KEY) || cookieGet() || "";
+let timer = null;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ago = (s) => {
+  s = Math.round(s);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.round((s % 3600) / 60);
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${m}m`;
+  return `${m}m`;
+};
+const when = (ts) => {
+  const d = new Date(ts * 1000), h = String(d.getHours()).padStart(2, "0"), m = String(d.getMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+};
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { Authorization: "Bearer " + token, ...(opts.headers || {}) },
+    cache: "no-store",
+  });
+  if (res.status === 401) throw new Error("token rejected");
+  return res.json();
+}
+
+function paint(d) {
+  const up = d.summary?.up ?? 0, total = d.summary?.total ?? 0;
+  const down = d.down || [];
+  $("ring").textContent = `${up}/${total}`;
+  $("ring").className = "ring " + (down.length === 0 ? "" : down.length > 3 ? "bad" : "warn");
+  $("headline").textContent = down.length ? (down.length === 1 ? "one thing needs you" : `${down.length} things need you`) : "everything's up";
+  $("subline").textContent = down.length ? down.map((x) => x.name).join(", ") : `${total} services reachable · sampled ${d.sample_interval || 20}s`;
+  $("iv").textContent = d.sample_interval || 20;
+
+  $("down").innerHTML = down.length
+    ? down.map((x) => `<div class="row"><span class="dot down"></span><span class="name">${esc(x.name)}</span><span class="meta">${esc(x.state)}</span></div>`).join("")
+    : `<div class="row"><span class="dot up"></span><span class="name">nothing down</span></div>`;
+
+  const pve = d.hosts?.pve || {};
+  const power = pve.power || "unknown";
+  $("pve-state").textContent = power === "on" ? "powered on" : power === "off" ? "powered off" : "unknown";
+  $("pve-state").className = "chip " + (power === "on" ? "on" : power === "off" ? "off" : "");
+  if (power === "on") {
+    const bits = [];
+    if (pve.cpu != null) bits.push(`cpu <b>${Math.round(pve.cpu)}%</b>`);
+    if (pve.mem_pct != null) bits.push(`mem <b>${pve.mem_pct}%</b>`);
+    if (pve.guests_total) bits.push(`guests <b>${pve.guests_running}/${pve.guests_total}</b>`);
+    if (pve.uptime) bits.push(`up <b>${ago(pve.uptime)}</b>`);
+    $("pve-sub").innerHTML = bits.join(" · ") || "running";
+  } else {
+    $("pve-sub").innerHTML = power === "off" ? "host is down — power on to start the lab" : "no answer from the iRMC";
+  }
+
+  const gb = d.hosts?.gamesbox || {};
+  const awake = gb.state === "awake";
+  $("gb-state").textContent = awake ? (gb.streaming ? "streaming" : "awake") : "asleep";
+  $("gb-state").className = "chip " + (awake ? "on" : "off");
+  if (awake) {
+    const bits = [];
+    if (gb.gpu != null) bits.push(`gpu <b>${Math.round(gb.gpu)}%</b>`);
+    if (gb.temp != null) {
+      const hot = gb.temp >= 80;
+      bits.push(`temp <b class="${hot ? "bad" : ""}">${Math.round(gb.temp)}°C</b>`);
+    }
+    bits.push(gb.streaming ? "<b>a session is live</b>" : "idle, ready to stream");
+    $("gb-sub").innerHTML = bits.join(" · ");
+  } else {
+    $("gb-sub").innerHTML = "asleep — wake it before a stream";
+  }
+
+  const evs = (d.events || []).slice().reverse().slice(0, 6);
+  $("events").innerHTML = evs.length
+    ? evs.map((e) => `<div class="ev"><time>${when(e.ts)}</time><div><span>${esc(e.name)}</span> <span class="det">${e.type === "up" ? "back" + (e.after ? " after " + ago(e.after) : "") : "down"}</span></div></div>`).join("")
+    : `<div class="ev"><div class="det">no state changes recorded</div></div>`;
+}
+
+async function load() {
+  try {
+    const d = await api("/m/status");
+    paint(d);
+    $("gate").classList.add("hidden");
+    $("app").classList.remove("hidden");
+  } catch (err) {
+    localStorage.removeItem(TOKEN_KEY);
+    token = "";
+    $("app").classList.add("hidden");
+    $("gate").classList.remove("hidden");
+    $("gmsg").textContent = err.message === "token rejected" ? "that token was rejected — paste it again" : "no connection";
+  }
+}
+
+async function act(name, label) {
+  if (label && !confirm(label)) return;
+  document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  $("actmsg").textContent = "sending…";
+  try {
+    const d = await api("/m/" + name, { method: "POST" });
+    $("actmsg").textContent = d.ok ? (d.say || d.action) : "failed: " + (d.error || "unknown");
+    setTimeout(load, 3000);
+  } catch (err) {
+    $("actmsg").textContent = "failed: " + err.message;
+  } finally {
+    document.querySelectorAll("button").forEach((b) => (b.disabled = false));
+  }
+}
+
+$("save").onclick = () => {
+  const v = $("tok").value.trim();
+  if (!v) return;
+  localStorage.setItem(TOKEN_KEY, v);
+  cookieSet(v, 31536000);
+  token = v;
+  load();
+};
+$("refresh").onclick = load;
+$("forget").onclick = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  cookieSet("", 0);
+  token = "";
+  location.reload();
+};
+document.querySelectorAll("[data-act]").forEach((b) => {
+  b.onclick = () => {
+    const act_name = b.dataset.act;
+    const confirmMsg = {
+      "pve-off": "Shut down pve-main? Every VM and container goes with it.",
+      "gamesbox-off": "Shut down gamesbox?",
+      "pve-on": null,
+      "wake-gamesbox": null,
+    }[act_name];
+    act(act_name, confirmMsg);
+  };
+});
+
+if (token) load(); else $("gate").classList.remove("hidden");
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("/m/sw.js").catch(() => {});
+}
+timer = setInterval(() => { if (token) load(); }, 30000);
+</script>
+</body>
+</html>

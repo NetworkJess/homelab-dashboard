@@ -1,0 +1,18 @@
+[Unit]
+Description=iRMC power control for pve-main (dashboard buttons)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homelab
+Group=homelab
+WorkingDirectory=/opt/homelab/irmc
+EnvironmentFile=-/etc/homelab-irmc.env
+Environment=IRMC_CTL_PORT=8795
+ExecStart=/usr/bin/python3 /opt/homelab/irmc/irmc-ctl.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

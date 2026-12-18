@@ -1,0 +1,13 @@
+[Unit]
+Description=SMART scan of every disk on pve-main
+
+[Timer]
+# Runs 15 minutes after any boot (this box is often off overnight), and weekly
+# as a backstop. Persistent=true means a missed weekly run fires on next boot.
+OnBootSec=15min
+OnCalendar=Mon *-*-* 03:15:00
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

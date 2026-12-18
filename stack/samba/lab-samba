@@ -1,0 +1,11 @@
+#!/bin/bash
+# lab-samba — the only SMB path the dashboard may touch.
+# Ops are enumerated here AND re-validated in samba-manage.py on .120.
+set -eu
+case "${1:-}" in
+  list|create|passwd|disable|enable|delete|grant|revoke|share-add|share-del) ;;
+  *) echo '{"error":"operation not allowed"}'; exit 2 ;;
+esac
+exec ssh -i /opt/homelab/backup/id_ed25519 -o BatchMode=yes \
+     -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 \
+     root@192.168.1.120 /usr/bin/python3 /opt/homelab/samba/manage.py "$@"

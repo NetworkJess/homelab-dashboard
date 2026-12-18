@@ -1,0 +1,9 @@
+[Unit]
+Description=Ansible drift check (users.yml --check)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/homelab/ansible/bin/ansible-drift.py
+Nice=10
+IOSchedulingClass=idle

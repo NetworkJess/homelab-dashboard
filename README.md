@@ -1,154 +1,66 @@
-# homelab-dashboard
+# homelab
 
-A small self-hosted status dashboard for a home network: every service checked on a
-fixed interval, 24-hour uptime history, latency graphs, Proxmox node and guest metrics,
-and an event log of state changes.
+A small, self-hosted homelab setup you can actually re-build from scratch: one
+dashboard that stays up when the hypervisor doesn't, plus the pieces around it that
+make it a *lab* rather than a status page.
 
-Python **standard library only** — one process, no dependencies to install, no
-influxdb/grafana/exporter stack. It reads one JSON file to know what to watch.
+Everything is **Python standard library + systemd**. No Docker requirement for the
+monitor, no Prometheus/Grafana, no exporter zoo. The one Docker host in the example
+is the media CT, and even there the monitoring is optional.
 
 ```
-┌ services ───────────────────────────────────────────────────────────────────────┐
-│ state  service        host          latency          24h uptime        %        │
-│  UP    Router         192.168.1.1   ╱╲`╱  2 ms      ███▉▉██▉██▉▉█▉    100%     │
-│  UP    pve            192.168.1.10  ▁▂▃▂  19 ms     █████████████    100%     │
-│  DOWN  TV box         192.168.1.30  —      no reply  ▉▉█▉▁▁▁▁▉▉▉▉     41%     │
-└─────────────────────────────────────────────────────────────────────────────────┘
+        ┌────────────┐   watches   ┌──────────────────────────────────────┐
+        │  router    │────────────▶│  pi-monitor  (always on, the "map")   │
+        │ dead-man's │             │  dashboard · alerts · console · ssh   │
+        └────────────┘             └───────────────┬──────────────────────┘
+                                                   │ API + checks
+        ┌────────────┐   power    ┌────────────────▼──────────────────────┐
+        │  iRMC/BMC  │◀───────────│  hypervisor (Proxmox)                 │
+        └────────────┘             │  VMs/CTs: media, apps, agent          │
+                                   └───────────────────────────────────────┘
 ```
 
-## Features
+## What's in here
 
-- **Checks** — HTTP (with expected status codes) or TCP, fanned out concurrently with
-  short timeouts so one dead host cannot stall a round.
-- **Background sampler** — checks run every 20 s in a daemon thread and persist to
-  `data/metrics.json`; history keeps building whether or not a browser is open.
-- **Uptime** — hourly buckets kept for 26 hours: a 24-hour percentage per service and a
-  per-hour bar graph in the UI.
-- **Latency** — last 30 samples per service, drawn as an SVG sparkline with a dot on the
-  latest reading (failed checks break the line instead of plotting as zero).
-- **Events** — only transitions are logged: a service going down and coming back (with
-  outage duration). Restarts never re-send or lose history.
-- **Proxmox** (optional) — read-only API token gives node CPU/memory/disk, a CPU
-  sparkline, and every LXC/VM with state, CPU, memory and uptime. New guests appear
-  automatically. Without a token the section is hidden.
-- **A page in the "Cyber TUI" house style** — dark terminal look, cyan + magenta accents,
-  JetBrains Mono, responsive from desktop to phone. No framework, no build step.
-
-## Quick start
-
-```bash
-cp services.example.json services.json     # list what you want to watch
-python3 server.py                          # http://localhost:8090
-```
-
-Open <http://localhost:8090>. There is nothing to install; Python 3.9+ is enough.
-
-- `PORT` — listen port (default `8090`).
-- `SAMPLE_INTERVAL` — seconds between checks (default `20`).
-
-Edit `services.json` while it runs — it is re-read on every sample, no restart needed.
-
-## Configuration: `services.json`
-
-```json
-{
-  "site": { "name": "homelab", "subtitle": "192.168.1.0/24", "owner": "" },
-  "groups": [ { "id": "core", "label": "Core" } ],
-  "services": [
-    {
-      "id": "webapp",
-      "name": "Web app",
-      "desc": "Login-gated app",
-      "group": "apps",
-      "host": "192.168.1.20:8080",
-      "url": "http://192.168.1.20:8080",
-      "check": { "kind": "http", "url": "http://192.168.1.20:8080/", "expect": [200, 401, 403] }
-    }
-  ]
-}
-```
-
-| Field | Meaning |
+| path | what it is |
 |---|---|
-| `id` | stable slug; also the history key. Don't reuse one for a different host. |
-| `group` | must match an `id` in `groups`, or the row is hidden |
-| `host` | shown in the table |
-| `url` | where a click goes; `""` makes the row unlinked |
-| `check.kind` | `http` (needs `url`, optional `expect[]`), `tcp` (needs `port`), `none` |
-| `enabled` | `false` hides an entry without deleting it |
+| `dashboard/` | the board: services, hosts, accounts, metrics, power, terminal. Three doors (admin password, tailnet, mobile token) |
+| `pi/` | how the Pi is built: `provision.sh`, `prepare-card.sh`, systemd units, backup/restore/image scripts |
+| `people/` | account inventory — who can log into what, with sudo rights and key counts |
+| `ansible/` | desired state for those accounts; `--check` reports drift, one command applies it |
+| `samba/` | create/modify SMB accounts and shares from the dashboard |
+| `alerts/` | service / guest / node alerting to ntfy |
+| `router/` | dead-man's switch — the router watches the Pi |
+| `smart/` | disk health, on a schedule that actually fires |
+| `beszel/` | per-host metrics agents + a DB→JSON bridge for the dashboard |
+| `irmc/` | power on/off/cycle over IPMI (for old BMCs with no Redfish) |
+| `audit/` | one JSON line per action the dashboard performs |
 
-**Check kinds, briefly:** prefer `http` wherever the service has an HTTP surface — it
-proves the app answers. Expect `401`/`403` for anything behind a login. Use `tcp` only
-for SSH or devices with no HTTP surface; it only proves the port is open. Self-signed
-TLS is fine — the checker does not verify certificates.
+## Start here
 
-> Add a matching row for the dashboard itself with an `http` check against
-> `http://127.0.0.1:8090/health` — checking yourself through the LAN address is a
-> circular test.
+**[docs/INSTALL.md](docs/INSTALL.md)** — a fresh install, in order, with the values
+you need to choose and the ones you must replace.
 
-## Proxmox metrics (optional)
+**[docs/GOTCHAS.md](docs/GOTCHAS.md)** — every bug that cost real hours in this
+build, so it doesn't cost you any. Read it *before* you deploy; half of them look
+like "the software is broken" and are not.
 
-Create a dedicated read-only user and token in Proxmox:
+## Design rules
 
-1. **Datacenter → Permissions → Users → Add** — user `dashboard`, realm `Proxmox VE
-   authentication server`.
-2. **Datacenter → Permissions → Add** — path `/`, role `PVEAuditor`, user `dashboard@pve`.
-3. **Datacenter → Permissions → API Tokens → Add** — user `dashboard@pve`, any token ID,
-   **untick Privilege Separation**.
-4. Copy the secret (shown once). The full string is `user@realm!tokenid=secret`.
+- **One working, reachable thing per step.** "Live at <url>, verified" beats a plan.
+- **The monitor must not live inside what it monitors.** Hence the Pi.
+- **Every service earns a row in the registry.** A map that lies is worse than none.
+- **A page request never waits on a network call.** Proxmox, disks and metrics are
+  polled on their own threads and served from cache with an age; stale is labelled.
+- **Nothing runs a shell from a web request.** Privileged actions go through
+  fixed-argument wrappers on a sudoers allowlist, argv only, every call audited.
+- **Alerts push state changes, not liveness.** One message per outage, one per
+  recovery, or you learn to ignore them.
 
-Put it in `/etc/homelab-dashboard.env` (chmod 600), not in this repo:
+## Status
 
-```env
-PVE_TOKEN=dashboard@pve!token-id=00000000-0000-0000-0000-000000000000
-PVE_HOST=192.168.1.10:8006
-PVE_NODE=pve
-```
+Built and running as a real homelab (a Fujitsu RX300 with Proxmox, a Pi 3B+ and a
+spare gaming PC). The numbers in examples are `192.168.1.0/24` placeholders —
+replace them with your own.
 
-## Run it as a service
-
-```bash
-sudo cp homelab-dashboard.service /etc/systemd/system/   # edit paths inside first
-sudo systemctl enable --now homelab-dashboard
-journalctl -u homelab-dashboard -f
-```
-
-## HTTP API
-
-| Endpoint | Returns |
-|---|---|
-| `GET /api/status` | the sampler's snapshot: services (state, ms, samples, hours, uptime, avg), proxmox, events, summary |
-| `GET /api/system` | host vitals for the machine running the dashboard (uptime, load, memory, disk) |
-| `GET /health` | `{"ok": true}` |
-
-The page polls `/api/status` every 10 s; `/api/status` serves the cached snapshot and only
-re-checks if it is older than three intervals, so refreshing the page does not multiply
-load on the hosts being watched.
-
-## Files
-
-```
-server.py              stdlib ThreadingHTTPServer + sampler (checks, history, Proxmox)
-static/index.html      page shell
-static/styles.css      house style: tokens, panels, badges, tables, meters
-static/app.js          fetch/poll, tables, sparklines, uptime bars, events
-services.example.json  example registry (copy to services.json)
-dashboard.env.example  Proxmox token / host / node (copy to /etc/homelab-dashboard.env)
-homelab-dashboard.service  systemd unit template
-data/metrics.json      runtime history (created automatically; don't commit)
-```
-
-## Notes
-
-- **One palette, taken from [cyber-tui-templates](https://github.com/NetworkJess/cyber-tui-templates).**
-- Static files are served with `Cache-Control: no-cache`; when you edit them, bump the
-  `?v=` on the `<link>`/`<script>` URLs in `index.html`. Browsers otherwise mix an old
-  script with new HTML and the page looks broken while every request returns 200.
-- The server binds `0.0.0.0` so other machines on the LAN can reach it; put it behind
-  your own auth or firewall if it should not be open.
-- Companion piece: a separate alerts script on the same `metrics.json` can push
-  down/recovery events to a phone (e.g. ntfy).
-
-## Licence
-
-MIT — see [LICENSE](LICENSE).
+MIT licensed. Issues and "this didn't work on my hardware" reports welcome.

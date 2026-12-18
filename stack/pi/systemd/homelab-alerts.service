@@ -1,0 +1,12 @@
+[Unit]
+Description=Homelab alerts (ntfy) — service events + Proxmox guests
+After=network-online.target homelab-dashboard.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=homelab
+Group=homelab
+WorkingDirectory=/opt/homelab/alerts
+EnvironmentFile=-/etc/homelab-alerts.env
+ExecStart=/usr/bin/python3 /opt/homelab/alerts/alerts.py

@@ -1,0 +1,4 @@
+# Allow the dashboard service user to run ONLY the lab wrappers as root.
+# Mirrors the sshterm allowlist pattern: fixed scripts, no arguments, no shell.
+homelab ALL=(root) NOPASSWD: /usr/local/bin/lab-apply
+homelab ALL=(root) NOPASSWD: /usr/local/bin/lab-drift

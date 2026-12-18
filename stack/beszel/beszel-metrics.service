@@ -1,0 +1,13 @@
+[Unit]
+Description=Beszel metrics bridge (read-only DB -> JSON for the dashboard)
+After=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/beszel
+ExecStart=/usr/bin/python3 /opt/beszel/beszel-metrics.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

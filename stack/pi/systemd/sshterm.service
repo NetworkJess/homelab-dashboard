@@ -1,0 +1,16 @@
+[Unit]
+Description=Web SSH terminal (gotty) for the dashboard Access section
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homelab
+Group=homelab
+EnvironmentFile=-/etc/homelab-sshterm.env
+ExecStart=/usr/local/bin/gotty --address 0.0.0.0 --port 8800 --permit-arguments --permit-write --credential ${SSHTERM_USER}:${SSHTERM_PASS} /opt/homelab/sshterm/ssh-allow.sh
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

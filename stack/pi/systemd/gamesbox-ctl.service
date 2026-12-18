@@ -1,0 +1,18 @@
+[Unit]
+Description=gamesbox power/status control (dashboard buttons)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homelab
+Group=homelab
+WorkingDirectory=/opt/homelab/gamesbox-ctl
+EnvironmentFile=-/etc/homelab-gamesbox.env
+Environment=CTL_PORT=8794
+ExecStart=/usr/bin/python3 /opt/homelab/gamesbox-ctl/ctl.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

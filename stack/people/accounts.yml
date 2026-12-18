@@ -1,0 +1,19 @@
+# What each account is FOR. Shown in the dashboard's PEOPLE panel, so a
+# `webapp-proxy` or a nologin `admin` doesn't look like a mystery.
+# Keys are "host:user" as they appear in the inventory.
+accounts:
+  pi-monitor:root: "Pi root — collection timers, backups"
+  pi-monitor:pi: "your Pi login · automation (NOPASSWD sudo)"
+  dev-homelab:root: "infra LXC root — Samba, sync, backup target"
+  dev-homelab:admin: "Samba share login (nologin, HOME=/workspace)"
+  dev-homelab:webapp-proxy: "reverse proxy for the Hermes webapp"
+  hermes-agent:root: "agent container admin (Hermes gateway)"
+  hermes-agent:admin: "your login on the agent (key + NOPASSWD sudo)"
+  pve-main:root: "Proxmox host admin — guests, storage"
+  pve-main:admin: "your login on pve (key + sudo)"
+  pve-main:ceph: "leftover Ceph service account — unused"
+  gamesbox:admin: "rack gaming PC login (Sunshine host)"
+  media:root: "media CT — Jellyfin, *arr, qBittorrent"
+defaults:
+  root: "system administrator"
+  admin: "your account"

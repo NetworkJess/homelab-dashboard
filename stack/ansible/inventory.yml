@@ -1,0 +1,41 @@
+# The lab, as Ansible sees it.
+# Accounts are declared per host, because they genuinely differ: admin is a
+# login user on some boxes and a Samba-only (nologin) account on dev-homelab.
+all:
+  children:
+    lab:
+      vars:
+        ansible_user: root
+        ansible_ssh_private_key_file: /opt/homelab/backup/id_ed25519
+        ansible_python_interpreter: /usr/bin/python3
+      hosts:
+        dev-homelab:
+          ansible_host: 192.168.1.120
+          lab_users:
+            # Samba account — keep the shell exactly as it is
+            - {name: admin, shell: /usr/sbin/nologin, groups: []}
+            - {name: root, shell: /bin/bash}
+        hermes-agent:
+          ansible_host: 192.168.1.121
+          lab_users:
+            - {name: admin, shell: /bin/bash, groups: [sudo], append: true, admin: true}
+            - {name: root, shell: /bin/bash}
+        pve-main:
+          ansible_host: 192.168.1.10
+          lab_users:
+            - {name: admin, shell: /bin/bash, groups: [sudo], append: true, admin: true}
+            - {name: root, shell: /bin/bash}
+    # hosts where the shared public keys are installed (login-capable accounts only)
+    lab_keyed:
+      children:
+        labed: {}
+      hosts:
+        hermes-agent: {}
+        pve-main: {}
+    desktops:
+      vars:
+        ansible_user: admin
+        ansible_ssh_private_key_file: /opt/homelab/gamesbox-ctl/id_ed25519
+      hosts:
+        gamesbox:
+          ansible_host: 192.168.1.12
