@@ -129,8 +129,8 @@ don't use those features you can turn it back on.
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/status` | the sampler's snapshot: services (state, ms, samples, hours, uptime, avg), proxmox, people, ansible drift, samba, metrics, image, events, summary |
-| `GET /api/system` | disks, local filesystems, physical drives, access list, sshterm ports |
+| `GET /api/status` | the sampler's snapshot: services (state, ms, samples, hours, uptime, avg), proxmox, events, summary |
+| `GET /api/system` | everything that is polled on demand: host vitals, disks and physical drives, people, ansible drift, samba, metrics, docker, image, access list, sshterm ports |
 | `GET /m/status` | trimmed mobile payload (bearer token) |
 | `POST /api/apply-drift` | run the allowlisted Ansible wrapper (session + `X-Requested-With`) |
 | `POST /api/drift-check` | recompute drift only |
